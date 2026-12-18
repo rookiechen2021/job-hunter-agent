@@ -1,0 +1,29 @@
+# Multi-mailbox configuration (IMAP + SMTP)
+# You can either configure mailboxes here OR use the quick MAIL_* env vars in .env.
+# Never commit real passwords/authorization codes to Git!
+
+mailboxes: []
+# Example configuration:
+#   - name: "163_primary"
+#     provider: "163"
+#     address: "15011618015@163.com"
+#     password_env: "MAIL_163_PASSWORD"   # 163 授权码 (not login password)
+#     imap_host: "imap.163.com"
+#     imap_port: 993
+#     smtp_host: "smtp.163.com"
+#     smtp_port: 465
+#     use_ssl: true
+#     send_imap_id: true                  # Required by 163.com (RFC 2971) to avoid Unsafe Login
+#     enabled: true
+#
+#   - name: "gmail_global"
+#     provider: "gmail"
+#     address: "yourname@gmail.com"
+#     password_env: "MAIL_GMAIL_PASSWORD" # Google App Password
+#     imap_host: "imap.gmail.com"
+#     imap_port: 993
+#     smtp_host: "smtp.gmail.com"
+#     smtp_port: 465
+#     use_ssl: true
+#     send_imap_id: false
+#     enabled: true

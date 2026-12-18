@@ -1,0 +1,150 @@
+# Candidate profile pre-populated from 陈恩铭's resume.
+# Feel free to update anytime; changes take effect on the next crawl or chat.
+
+candidate:
+  name: 陈恩铭
+  english_name: Enming Chen
+  age: 27
+  years_of_experience: 3
+  education:
+    - degree: Master of Science in Computer Science and Technology
+      school: Guangxi University (211)
+      period: "2021.09 - 2024.06"
+    - degree: Bachelor of Science in Computer Science and Technology
+      school: South China Agricultural University (Double First-Class)
+      period: "2017.09 - 2021.06"
+  languages:
+    - "Chinese (Native)"
+    - "English (IELTS 6.5, CET-6, cross-border MNC project delivery)"
+  current_experience:
+    company: "Fabon Information (HSBC Business Line / 汇丰业务线)"
+    role: "LLM & AI Agent Engineer / Java Microservices Engineer"
+    period: "2023.07 - 2026.12"
+    domain: "Banking, FinTech, Quantitative Investment Research, Margin Trading Compliance"
+
+  core_skills:
+    ai_agent_and_llm:
+      - "LangChain, LangGraph (state machine + PostgreSQL checkpointing)"
+      - "MCP (Model Context Protocol - Client & Server, FastMCP)"
+      - "A2A (Agent-to-Agent multi-agent orchestration)"
+      - "RAG (Milvus vector DB, hybrid dense+BM25 retrieval, reranking, RAGAS evaluation)"
+      - "Prompt Engineering, Function Calling, Tool Use, Memory (Redis)"
+      - "PyTorch, Transformer/Attention, BERT intent classification, NLP, scikit-learn, XGBoost"
+    backend_and_infra:
+      - "Python (FastAPI, Pandas, NumPy)"
+      - "Java (Spring Boot, Spring Cloud, MyBatis, JVM tuning)"
+      - "PostgreSQL, MySQL, Oracle, Redis, Milvus"
+      - "Kafka, RabbitMQ, Docker, Kubernetes, Jenkins, Linux, Ansible"
+    frontend_basic:
+      - "Vue3, Element-UI, HTML/CSS/JavaScript"
+
+  signature_projects:
+    - name: "Pair Trading Agent (Multi-Agent + RAG)"
+      period: "2025.06 - Present"
+      highlights:
+        - "Designed 3-layer distributed A2A + MCP multi-agent architecture with 6 specialized agent services for quantitative research & margin trading compliance."
+        - "Built LangGraph stateful risk-control workflow with PostgreSQL checkpoints supporting pause, resume, and replay."
+        - "Achieved 91.7% single-intent accuracy with BERT + structured multi-intent DAG orchestration; RAGAS-evaluated Milvus RAG with Redis caching."
+    - name: "MarginRAG (Enterprise Financial Q&A System)"
+      period: "2024.07 - 2025.05"
+      highlights:
+        - "3-tier matching strategy (exact rule -> synonym -> dense+BM25 hybrid) handling >=70% queries in <=100ms, supporting 100 QPS peak."
+        - "Fine-grained document chunking (recursive, parent-child, table-specific) with risk metadata tagging."
+    - name: "NAVIA SSP (HSBC Core Java Microservices Upgrade)"
+      period: "2023.08 - 2024.06"
+      highlights:
+        - "Upgraded HSBC production Java Spring Cloud microservices with zero business disruption and remediated critical vulnerabilities."
+        - "Improved batch DB query throughput by 300% via fetch-size optimization; built an internal AI automation workflow."
+
+job_preferences:
+  focus_summary: >
+    Primary focus: AI Agent / LLM Application Engineer / GenAI Engineer (Python).
+    Secondary focus: Java / Backend / Full-Stack AI Engineer in MNCs (especially FinTech / Banking / Enterprise Tech).
+    Target markets: Foreign MNCs in China and Australia.
+  target_regions:
+    china:
+      cities:
+        - Shanghai
+        - Shenzhen
+        - Guangzhou
+        - Beijing
+        - Hangzhou
+        - Suzhou
+        - Hong Kong
+        - Chengdu
+        - Remote
+      prefer_mnc: true
+    australia:
+      cities:
+        - Sydney
+        - Melbourne
+        - Brisbane
+        - Perth
+        - Adelaide
+        - Canberra
+        - Remote
+      needs_visa_sponsorship: true
+      visa_type: "Subclass 482 (SID/TSS) Visa Sponsorship"
+      strict_reject_citizen_or_pr_only: true
+  primary_role_keywords:
+    - "ai agent"
+    - "agentic"
+    - "llm"
+    - "large language model"
+    - "generative ai"
+    - "genai"
+    - "ai engineer"
+    - "applied ai"
+    - "ai application"
+    - "nlp"
+    - "rag"
+    - "machine learning engineer"
+    - "ml engineer"
+    - "conversational ai"
+    - "大模型"
+    - "智能体"
+    - "ai研发"
+    - "ai开发"
+    - "算法应用"
+  secondary_role_keywords:
+    - "python engineer"
+    - "python developer"
+    - "backend engineer"
+    - "software engineer"
+    - "java engineer"
+    - "java developer"
+    - "full stack"
+    - "fullstack"
+    - "platform engineer"
+    - "fintech"
+    - "后端"
+    - "java开发"
+  preferred_experience_years:
+    min: 1
+    max: 6
+    hard_reject_min_years: 8
+  exclude_title_keywords:
+    - "intern"
+    - "internship"
+    - "graduate"
+    - "director"
+    - "vice president"
+    - "vp of"
+    - "chief "
+    - "head of"
+    - "principal"
+    - "distinguished"
+    - "sales"
+    - "account executive"
+    - "recruiter"
+    - "human resources"
+    - "marketing"
+    - "legal counsel"
+    - "customer support"
+    - "office manager"
+    - "facilities"
+    - "实习"
+    - "销售"
+    - "行政"
+    - "人力"
+    - "财务"

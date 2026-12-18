@@ -1,0 +1,14 @@
+services:
+  job-hunter-agent:
+    build: .
+    container_name: job-hunter-agent
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+    environment:
+      - TZ=${TZ:-Asia/Shanghai}

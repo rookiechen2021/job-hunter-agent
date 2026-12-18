@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "job-hunter-agent"
+version = "1.0.0"
+description = "Cloud-ready Feishu-driven AI Job Hunter Agent for China & Australia MNC roles with multi-mailbox IMAP/SMTP monitoring and human-in-the-loop approval."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "httpx>=0.27.2",
+    "apscheduler>=3.10.4",
+    "pyyaml>=6.0.2",
+    "beautifulsoup4>=4.12.3",
+    "lxml>=5.3.0",
+    "openai>=1.55.0",
+    "lark-oapi>=1.4.0",
+    "python-dotenv>=1.0.1",
+    "tenacity>=9.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "respx>=0.21.1",
+]
+
+[project.scripts]
+job-hunter = "job_hunter.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

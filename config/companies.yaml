@@ -1,0 +1,381 @@
+# 100% Live-Verified China & Australia MNC Watchlist for Direct Official ATS Collection.
+# Every endpoint below was verified live against official ATS APIs (zero 404s).
+# You can add/remove companies anytime here OR directly via Feishu chat!
+
+companies:
+  # ===================== Ashby MNCs (CN & AU & AI-Native) =====================
+  - name: Airwallex
+    provider: ashby
+    token: airwallex
+    regions: [CN, AU]
+    industry: FinTech
+    mnc: true
+    visa_friendly: true
+
+  - name: Xero
+    provider: ashby
+    token: xero
+    regions: [AU]
+    industry: FinTech / SaaS
+    mnc: true
+    visa_friendly: true
+
+  - name: Snowflake
+    provider: ashby
+    token: snowflake
+    regions: [AU, CN]
+    industry: Data / AI Cloud
+    mnc: true
+    visa_friendly: true
+
+  - name: OpenAI
+    provider: ashby
+    token: openai
+    regions: [AU]
+    industry: Frontier AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Cohere
+    provider: ashby
+    token: cohere
+    regions: [AU]
+    industry: Frontier AI
+    mnc: true
+    visa_friendly: true
+
+  - name: LangChain
+    provider: ashby
+    token: langchain
+    regions: [AU, CN]
+    industry: AI Agent Framework
+    mnc: true
+    visa_friendly: true
+
+  - name: Notion
+    provider: ashby
+    token: notion
+    regions: [AU]
+    industry: SaaS / AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Ramp
+    provider: ashby
+    token: ramp
+    regions: [AU]
+    industry: FinTech / AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Plaid
+    provider: ashby
+    token: plaid
+    regions: [AU]
+    industry: FinTech
+    mnc: true
+    visa_friendly: true
+
+  - name: ElevenLabs
+    provider: ashby
+    token: elevenlabs
+    regions: [AU, CN]
+    industry: Voice AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Linear
+    provider: ashby
+    token: linear
+    regions: [AU, CN]
+    industry: DevTools / Remote
+    mnc: true
+    visa_friendly: true
+
+  - name: Kraken
+    provider: ashby
+    token: kraken.com
+    regions: [AU, CN]
+    industry: FinTech / Remote
+    mnc: true
+    visa_friendly: true
+
+  - name: Dovetail
+    provider: ashby
+    token: dovetail
+    regions: [AU]
+    industry: SaaS / AI
+    mnc: true
+    visa_friendly: true
+
+  # ===================== Greenhouse MNCs (CN & AU) =====================
+  - name: Stripe
+    provider: greenhouse
+    token: stripe
+    regions: [AU, CN]
+    industry: FinTech
+    mnc: true
+    visa_friendly: true
+
+  - name: Databricks
+    provider: greenhouse
+    token: databricks
+    regions: [AU, CN]
+    industry: Data / AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Anthropic
+    provider: greenhouse
+    token: anthropic
+    regions: [AU]
+    industry: Frontier AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Cloudflare
+    provider: greenhouse
+    token: cloudflare
+    regions: [AU, CN]
+    industry: Cloud / Security
+    mnc: true
+    visa_friendly: true
+
+  - name: MongoDB
+    provider: greenhouse
+    token: mongodb
+    regions: [AU, CN]
+    industry: Database / Cloud
+    mnc: true
+    visa_friendly: true
+
+  - name: Datadog
+    provider: greenhouse
+    token: datadog
+    regions: [AU, CN]
+    industry: Cloud / Observability / AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Okta
+    provider: greenhouse
+    token: okta
+    regions: [AU]
+    industry: Security / SaaS
+    mnc: true
+    visa_friendly: true
+
+  - name: Elastic
+    provider: greenhouse
+    token: elastic
+    regions: [AU, CN]
+    industry: Search / AI
+    mnc: true
+    visa_friendly: true
+
+  - name: GitLab
+    provider: greenhouse
+    token: gitlab
+    regions: [AU, CN]
+    industry: DevTools / Remote
+    mnc: true
+    visa_friendly: true
+
+  - name: Block (Square / Afterpay)
+    provider: greenhouse
+    token: block
+    regions: [AU]
+    industry: FinTech
+    mnc: true
+    visa_friendly: true
+
+  - name: Culture Amp
+    provider: greenhouse
+    token: cultureamp
+    regions: [AU]
+    industry: SaaS
+    mnc: true
+    visa_friendly: true
+
+  - name: Eucalyptus
+    provider: greenhouse
+    token: eucalyptus
+    regions: [AU]
+    industry: HealthTech
+    mnc: true
+    visa_friendly: true
+
+  - name: Octopus Deploy
+    provider: greenhouse
+    token: octopusdeploy
+    regions: [AU]
+    industry: DevTools
+    mnc: true
+    visa_friendly: true
+
+  - name: Jane Street
+    provider: greenhouse
+    token: janestreet
+    regions: [CN]
+    industry: Quant Finance
+    mnc: true
+    visa_friendly: true
+
+  - name: IMC Trading
+    provider: greenhouse
+    token: imc
+    regions: [AU]
+    industry: Quant Trading
+    mnc: true
+    visa_friendly: true
+
+  - name: Twilio
+    provider: greenhouse
+    token: twilio
+    regions: [AU, CN]
+    industry: Cloud / AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Intercom
+    provider: greenhouse
+    token: intercom
+    regions: [AU]
+    industry: SaaS / AI Agent
+    mnc: true
+    visa_friendly: true
+
+  - name: Pinterest
+    provider: greenhouse
+    token: pinterest
+    regions: [CN, AU]
+    industry: Consumer AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Brex
+    provider: greenhouse
+    token: brex
+    regions: [AU]
+    industry: FinTech / AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Scale AI
+    provider: greenhouse
+    token: scaleai
+    regions: [AU]
+    industry: AI Infrastructure
+    mnc: true
+    visa_friendly: true
+
+  - name: Vercel
+    provider: greenhouse
+    token: vercel
+    regions: [AU]
+    industry: Cloud / AI SDK
+    mnc: true
+    visa_friendly: true
+
+  - name: Figma
+    provider: greenhouse
+    token: figma
+    regions: [AU, CN]
+    industry: Design / AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Coinbase
+    provider: greenhouse
+    token: coinbase
+    regions: [AU]
+    industry: FinTech
+    mnc: true
+    visa_friendly: true
+
+  - name: Reddit
+    provider: greenhouse
+    token: reddit
+    regions: [AU]
+    industry: Consumer Tech / AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Samsara
+    provider: greenhouse
+    token: samsara
+    regions: [AU, CN]
+    industry: IoT / AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Dropbox
+    provider: greenhouse
+    token: dropbox
+    regions: [AU]
+    industry: Cloud / AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Airtable
+    provider: greenhouse
+    token: airtable
+    regions: [AU]
+    industry: SaaS / AI
+    mnc: true
+    visa_friendly: true
+
+  # ===================== Lever MNCs =====================
+  - name: Palantir
+    provider: lever
+    token: palantir
+    regions: [AU]
+    industry: AI / Enterprise Data
+    mnc: true
+    visa_friendly: false
+
+  - name: Zoox
+    provider: lever
+    token: zoox
+    regions: [AU]
+    industry: AI / Autonomous
+    mnc: true
+    visa_friendly: true
+
+  # ===================== SmartRecruiters MNCs (CN & AU) =====================
+  - name: Canva
+    provider: smartrecruiters
+    token: Canva
+    regions: [AU, CN]
+    industry: Design / AI
+    mnc: true
+    visa_friendly: true
+
+  - name: Wise
+    provider: smartrecruiters
+    token: Wise
+    regions: [AU, CN]
+    industry: FinTech
+    mnc: true
+    visa_friendly: true
+
+  - name: Bosch
+    provider: smartrecruiters
+    token: BoschGroup
+    regions: [CN, AU]
+    industry: Industrial / AI
+    mnc: true
+    visa_friendly: true
+
+  # ===================== Workday MNCs (Verified Live) =====================
+  - name: Salesforce
+    provider: workday
+    token: salesforce
+    regions: [AU, CN]
+    industry: Enterprise AI SaaS
+    mnc: true
+    visa_friendly: true
+    extra:
+      host: salesforce.wd12.myworkdayjobs.com
+      tenant: salesforce
+      site: External_Career_Site
