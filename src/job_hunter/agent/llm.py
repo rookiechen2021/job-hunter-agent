@@ -46,16 +46,41 @@ class UnifiedLLMClient:
     def enabled(self) -> bool:
         return self._client is not None
 
-    async def _complete(self, system_prompt: str, messages: list[dict[str, str]], max_tokens: int = 1200) -> str:
+    async def _complete(
+        self,
+        system_prompt: str,
+        messages: list[dict[str, str]],
+        max_tokens: int = 2500,
+        *,
+        json_mode: bool = False,
+        reasoning_effort: str | None = "low",
+    ) -> str:
         assert self._client is not None
         payload_messages = [{"role": "system", "content": system_prompt}, *messages]
-        resp = await self._client.chat.completions.create(
-            model=self.settings.llm_model,
-            messages=payload_messages,  # type: ignore[arg-type]
-            temperature=self.settings.llm_temperature,
-            max_tokens=max_tokens,
-        )
-        return (resp.choices[0].message.content or "").strip()
+        model_lower = self.settings.llm_model.lower()
+        effective_max_tokens = max_tokens
+        if any(k in model_lower for k in ("reasoner", "v4-pro", "-r1", "thinking")):
+            effective_max_tokens = max(max_tokens, 8192)
+        kwargs: dict[str, Any] = {
+            "model": self.settings.llm_model,
+            "messages": payload_messages,
+            "temperature": self.settings.llm_temperature,
+            "max_tokens": effective_max_tokens,
+        }
+        if json_mode:
+            kwargs["response_format"] = {"type": "json_object"}
+        if reasoning_effort and "googleapis.com" in self.settings.llm_base_url.lower():
+            kwargs["reasoning_effort"] = reasoning_effort
+        resp = await self._client.chat.completions.create(**kwargs)
+        msg = resp.choices[0].message
+        content = (msg.content or "").strip()
+        if not content:
+            reasoning = (getattr(msg, "reasoning_content", None) or "").strip()
+            if reasoning:
+                raise RuntimeError(
+                    f"Model '{self.settings.llm_model}' exhausted max_tokens={effective_max_tokens} during reasoning with empty content"
+                )
+        return content
 
     async def score_job(self, job: JobRecord, profile: dict[str, Any]) -> dict[str, Any]:
         """Stage-2 LLM semantic evaluation of a job against the candidate profile."""
@@ -108,7 +133,13 @@ Return STRICT JSON with keys:
 }}
 """
         try:
-            raw = await self._complete(system_prompt, [{"role": "user", "content": user_prompt}], max_tokens=900)
+            raw = await self._complete(
+                system_prompt,
+                [{"role": "user", "content": user_prompt}],
+                max_tokens=2500,
+                json_mode=True,
+                reasoning_effort="low",
+            )
             data = _extract_json_block(raw)
             visa_val = str(data.get("visa_status") or job.visa_status.value)
             try:
@@ -177,7 +208,13 @@ Return STRICT JSON:
 }}
 """
         try:
-            raw = await self._complete(system_prompt, [{"role": "user", "content": user_prompt}], max_tokens=1100)
+            raw = await self._complete(
+                system_prompt,
+                [{"role": "user", "content": user_prompt}],
+                max_tokens=2500,
+                json_mode=True,
+                reasoning_effort="low",
+            )
             data = _extract_json_block(raw)
             cat_str = str(data.get("category") or fallback["category"].value)
             try:
@@ -311,7 +348,7 @@ Return STRICT JSON:
         if not self.enabled:
             return fallback_reply
         try:
-            return await self._complete(system_prompt, history, max_tokens=1400)
+            return await self._complete(system_prompt, history, max_tokens=3000, reasoning_effort="low")
         except Exception as exc:
             logger.warning("LLM chat_coach failed: %s", exc)
             return f"{fallback_reply}\n\n（注：LLM 接口调用暂时异常：{exc}）"

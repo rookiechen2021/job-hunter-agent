@@ -438,8 +438,29 @@ class Database:
             rows = self._conn.execute(sql, params).fetchall()
         return [self._row_to_job(r) for r in rows]
 
-    def get_unpushed_high_score_jobs(self, min_score: int, limit: int) -> list[JobRecord]:
+    @staticmethod
+    def _normalize_company_key(company: str) -> str:
+        return " ".join((company or "").strip().lower().split())
+
+    def get_unpushed_high_score_jobs(
+        self, min_score: int, limit: int, *, one_per_company: bool = True
+    ) -> list[JobRecord]:
         with self._lock:
+            excluded_companies: set[str] = set()
+            if one_per_company:
+                comp_rows = self._conn.execute(
+                    """
+                    SELECT DISTINCT company FROM jobs
+                    WHERE status IN ('pushed', 'interested', 'applied', 'interviewing')
+                    """
+                ).fetchall()
+                excluded_companies = {
+                    self._normalize_company_key(r["company"])
+                    for r in comp_rows
+                    if r["company"]
+                }
+
+            fetch_limit = max(limit * 30, 300) if one_per_company else limit
             rows = self._conn.execute(
                 """
                 SELECT * FROM jobs
@@ -449,9 +470,21 @@ class Database:
                 ORDER BY match_score DESC, id DESC
                 LIMIT ?
                 """,
-                (min_score, limit),
+                (min_score, fetch_limit),
             ).fetchall()
-        return [self._row_to_job(r) for r in rows]
+
+        selected: list[JobRecord] = []
+        for r in rows:
+            job = self._row_to_job(r)
+            if one_per_company:
+                comp_key = self._normalize_company_key(job.company)
+                if comp_key in excluded_companies:
+                    continue
+                excluded_companies.add(comp_key)
+            selected.append(job)
+            if len(selected) >= limit:
+                break
+        return selected
 
     @staticmethod
     def _row_to_job(row: sqlite3.Row) -> JobRecord:

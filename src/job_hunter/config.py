@@ -85,6 +85,8 @@ class Settings(BaseSettings):
     enable_linkedin_public: bool = True
     enable_seek_public: bool = True
     enable_remote_boards: bool = True
+    enable_cn_domestic_boards: bool = True
+    cn_target_cities: str = "广州,深圳"
 
     def resolved_path(self, raw_path: str) -> Path:
         p = Path(raw_path)

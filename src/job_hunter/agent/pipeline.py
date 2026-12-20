@@ -48,6 +48,9 @@ class JobPipelineService:
             if self.db.job_exists(candidate_record.dedup_key):
                 duplicate_count += 1
                 continue
+            if not passed:
+                # Keep dedup_key/metadata for dedup & stats, drop bulky JD body to save disk space
+                candidate_record.description = ""
             saved, is_new = self.db.upsert_job(candidate_record)
             if not is_new:
                 duplicate_count += 1

@@ -177,6 +177,40 @@ class FeishuBotService:
         except Exception as exc:
             logger.error("Feishu WebSocket client stopped unexpectedly: %s", exc)
 
+    @staticmethod
+    def _extract_message_text(message_type: str, raw_content: str) -> str:
+        content_obj = json.loads(raw_content or "{}")
+        if message_type == "text":
+            return str(content_obj.get("text") or "")
+        if message_type == "post":
+            # Feishu post JSON may be {"title": ..., "content": [[...]]} or wrapped by locale {"zh_cn": {...}}
+            body = content_obj
+            if "content" not in body:
+                for val in body.values():
+                    if isinstance(val, dict) and "content" in val:
+                        body = val
+                        break
+            parts: list[str] = []
+            title = str(body.get("title") or "").strip()
+            if title:
+                parts.append(title)
+            for line in body.get("content") or []:
+                if not isinstance(line, list):
+                    continue
+                line_chunks: list[str] = []
+                for elem in line:
+                    if not isinstance(elem, dict):
+                        continue
+                    tag = elem.get("tag")
+                    if tag in ("text", "a", "code_block", "md"):
+                        txt = str(elem.get("text") or "")
+                        if txt:
+                            line_chunks.append(txt)
+                if line_chunks:
+                    parts.append("".join(line_chunks))
+            return "\n".join(parts)
+        return ""
+
     def _on_message_receive(self, data: Any) -> None:
         """Triggered by Feishu WebSocket when a user sends a group or direct message."""
         try:
@@ -185,12 +219,11 @@ class FeishuBotService:
             msg_id = msg.message_id or ""
             if self._is_duplicate_event(f"msg:{msg_id}"):
                 return
-            if msg.message_type != "text":
+            if msg.message_type not in ("text", "post"):
                 return
 
             chat_id = msg.chat_id or self.settings.feishu_target_chat_id
-            content_obj = json.loads(msg.content or "{}")
-            raw_text = str(content_obj.get("text") or "")
+            raw_text = self._extract_message_text(msg.message_type, msg.content or "{}")
             # Strip Feishu @mention placeholders like @_user_1
             cleaned_text = re.sub(r"@_user_\d+\s*", "", raw_text).strip()
             if not cleaned_text:

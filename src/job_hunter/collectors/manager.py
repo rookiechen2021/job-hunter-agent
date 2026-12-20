@@ -11,6 +11,11 @@ from job_hunter.storage.models import CollectorRun, CompanyTarget, RawJob, utc_n
 
 from .ats import ATS_COLLECTORS
 from .base import BaseBoardCollector, DEFAULT_HEADERS
+from .domestic_boards import (
+    MeituanCareersCollector,
+    NetEaseCareersCollector,
+    TencentCareersCollector,
+)
 from .public_boards import (
     AdzunaAustraliaCollector,
     LinkedInPublicCollector,
@@ -43,6 +48,14 @@ class CollectorManager:
             )
         if settings.enable_remote_boards:
             self.board_collectors.append(RemoteBoardsCollector())
+        if settings.enable_cn_domestic_boards:
+            self.board_collectors.extend(
+                [
+                    TencentCareersCollector(target_cities=settings.cn_target_cities),
+                    NetEaseCareersCollector(target_cities=settings.cn_target_cities),
+                    MeituanCareersCollector(target_cities=settings.cn_target_cities),
+                ]
+            )
 
     async def collect_all(
         self,

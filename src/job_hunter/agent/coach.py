@@ -284,10 +284,51 @@ Please rewrite the draft body cleanly according to the user's instruction.
             f"- **投递链接**：{job.url or '无'}\n"
             f"（提示：配置 `LLM_API_KEY` 后可生成完整中英文定制简历 Bullet、Cover Letter 和面试预测题）"
         )
+        req_lower = user_request.lower()
+        is_english_role = job.region.value == "AU" or job.mnc
+        if any(k in req_lower for k in ("简历建议", "改简历", "bullet")):
+            lang_hint = (
+                "Output resume bullets in natural English (since this is an AU/MNC role), with a 1-line Chinese tip."
+                if is_english_role
+                else "Output resume bullets in concise Chinese."
+            )
+            task_instruction = (
+                "TASK: Resume Tailoring ONLY (keep total output under 600 Chinese chars / 350 English words).\n"
+                f"- {lang_hint}\n"
+                "- Provide 3 to 5 ready-to-paste resume bullets grounded strictly in the candidate's real projects (Pair Trading Agent, MarginRAG, HSBC Java microservices).\n"
+                "- Provide 3 high-priority JD keywords to weave into the resume.\n"
+                "- Do NOT write a Cover Letter, interview questions, or long general commentary."
+            )
+        elif any(k in req_lower for k in ("求职信", "cover letter")):
+            lang_hint = "English (150-200 words)" if is_english_role else "Chinese (250-350 characters)"
+            task_instruction = (
+                f"TASK: Write ONE concise, ready-to-send Cover Letter in {lang_hint}.\n"
+                "- Connect 2 real projects directly to the JD's top needs. No filler or extra commentary."
+            )
+        elif any(k in req_lower for k in ("打招呼", "话术")):
+            lang_hint = "English (for LinkedIn/recruiter)" if is_english_role else "Chinese (for Boss直聘/猎头)"
+            task_instruction = (
+                f"TASK: Write 2 short recruiter outreach messages in {lang_hint} (Version A: ultra-brief; Version B: technical highlight).\n"
+                "- Keep each version under 80 words/characters, ready to copy-paste."
+            )
+        elif "面试准备" in req_lower:
+            task_instruction = (
+                "TASK: Interview Prep ONLY (keep total output under 700 Chinese chars).\n"
+                "- List 5 high-probability technical/behavioral interview questions tailored to this JD.\n"
+                "- Under each question, give a 1-sentence answer angle grounded in the candidate's real projects."
+            )
+        else:
+            task_instruction = (
+                "TASK: Concise Deep-Dive Analysis ONLY (keep total output under 500 Chinese chars).\n"
+                "- 3 key strengths matching this JD\n"
+                "- 2 main gaps/risks (including AU 482 visa if applicable)\n"
+                "- 1 concrete application recommendation + which project to lead with."
+            )
+
         system_prompt = (
-            "You are a senior career coach for 陈恩铭 (Enming Chen), a 3-YoE AI Agent (Python/LangChain/LangGraph/MCP/RAG) "
-            "and Java Microservices engineer from HSBC business line targeting China & Australia MNCs (needs AU 482 sponsorship). "
-            "Give actionable, concrete, non-generic advice grounded strictly in his real projects."
+            "You are a concise, sharp career coach for 陈恩铭 (Enming Chen), a 3-YoE AI Agent (Python/LangChain/LangGraph/MCP/RAG) "
+            "and Java Microservices engineer from HSBC business line targeting China & Australia tech/MNC roles (needs AU 482 sponsorship). "
+            "Be crisp, structured for Feishu mobile reading, strictly grounded in his real projects, and NEVER exceed the requested scope."
         )
         user_prompt = f"""
 Candidate Resume Summary:
@@ -301,12 +342,12 @@ Target Job (#{job.id}):
 - Match Score: {job.match_score}/100
 - URL: {job.url}
 - JD:
-{job.description[:5000]}
+{job.description[:3000]}
 
 User Request:
 {user_request}
 
-Reply in clear structured Chinese (provide English drafts/bullets when asking for Cover Letter, English resume bullets, or MNC recruiter outreach).
+{task_instruction}
 """
         return await self.llm.chat_coach(system_prompt, [{"role": "user", "content": user_prompt}], fallback)
 
