@@ -379,3 +379,34 @@ companies:
       host: salesforce.wd12.myworkdayjobs.com
       tenant: salesforce
       site: External_Career_Site
+
+  # ===================== China Domestic Official Careers =====================
+  - name: 腾讯 Tencent
+    provider: tencent
+    token: tencent_cn
+    regions: [CN]
+    industry: Internet / AI
+    mnc: false
+    visa_friendly: false
+    extra:
+      cities: "广州,深圳"
+
+  - name: 网易 NetEase
+    provider: netease
+    token: netease_cn
+    regions: [CN]
+    industry: Internet / AI
+    mnc: false
+    visa_friendly: false
+    extra:
+      cities: "广州,深圳"
+
+  - name: 美团 Meituan
+    provider: meituan
+    token: meituan_cn
+    regions: [CN]
+    industry: Internet / AI
+    mnc: false
+    visa_friendly: false
+    extra:
+      cities: "广州,深圳"

@@ -11,11 +11,6 @@ from job_hunter.storage.models import CollectorRun, CompanyTarget, RawJob, utc_n
 
 from .ats import ATS_COLLECTORS
 from .base import BaseBoardCollector, DEFAULT_HEADERS
-from .domestic_boards import (
-    MeituanCareersCollector,
-    NetEaseCareersCollector,
-    TencentCareersCollector,
-)
 from .public_boards import (
     AdzunaAustraliaCollector,
     LinkedInPublicCollector,
@@ -48,23 +43,17 @@ class CollectorManager:
             )
         if settings.enable_remote_boards:
             self.board_collectors.append(RemoteBoardsCollector())
-        if settings.enable_cn_domestic_boards:
-            self.board_collectors.extend(
-                [
-                    TencentCareersCollector(target_cities=settings.cn_target_cities),
-                    NetEaseCareersCollector(target_cities=settings.cn_target_cities),
-                    MeituanCareersCollector(target_cities=settings.cn_target_cities),
-                ]
-            )
 
     async def collect_all(
         self,
         companies: Sequence[CompanyTarget],
         include_public_boards: bool = True,
+        skip_companies: set[str] | None = None,
     ) -> tuple[list[RawJob], list[CollectorRun]]:
         sem = asyncio.Semaphore(self.concurrency)
         all_jobs: list[RawJob] = []
         runs: list[CollectorRun] = []
+        skip_keys = skip_companies or set()
 
         async with httpx.AsyncClient(
             headers=DEFAULT_HEADERS,
@@ -74,6 +63,15 @@ class CollectorManager:
 
             async def _run_company(comp: CompanyTarget) -> tuple[list[RawJob], CollectorRun]:
                 started = utc_now_iso()
+                comp_key = " ".join((comp.name or "").strip().lower().split())
+                if comp_key in skip_keys:
+                    return [], CollectorRun(
+                        source=f"{comp.provider}:{comp.token}",
+                        status="skipped",
+                        error_message="Company in cooldown window",
+                        started_at=started,
+                        finished_at=utc_now_iso(),
+                    )
                 collector = ATS_COLLECTORS.get(comp.provider.lower())
                 if not collector:
                     return [], CollectorRun(

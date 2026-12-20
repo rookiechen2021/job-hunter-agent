@@ -249,10 +249,19 @@ class WorkdayCollector(BaseCompanyCollector):
         return list(deduped.values())
 
 
+from .domestic_boards import (
+    MeituanCareersCollector,
+    NetEaseCareersCollector,
+    TencentCareersCollector,
+)
+
 ATS_COLLECTORS: dict[str, BaseCompanyCollector] = {
     "greenhouse": GreenhouseCollector(),
     "lever": LeverCollector(),
     "ashby": AshbyCollector(),
     "smartrecruiters": SmartRecruitersCollector(),
     "workday": WorkdayCollector(),
+    "tencent": TencentCareersCollector(),
+    "netease": NetEaseCareersCollector(),
+    "meituan": MeituanCareersCollector(),
 }

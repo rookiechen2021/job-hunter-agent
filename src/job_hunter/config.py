@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     email_poll_interval_minutes: int = 15
     min_push_score: int = 65
     max_push_per_batch: int = 12
+    company_cooldown_days: int = 30
     enable_scheduler: bool = True
 
     # Unified OpenAI-compatible LLM

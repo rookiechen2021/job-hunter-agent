@@ -61,12 +61,17 @@ class JobPipelineService:
                 new_passed.append(saved)
 
         # Rank Stage-1 passed jobs by rule_score descending and LLM-score the top N
+        # Skip LLM scoring for companies already in cooldown window to save tokens
+        cooled_down = self.db.get_cooled_down_companies(self.settings.company_cooldown_days)
         new_passed.sort(key=lambda j: j.rule_score, reverse=True)
         llm_limit = max_llm_score if max_llm_score is not None else self.settings.max_llm_score_per_run
 
         scored_jobs: list[JobRecord] = []
-        for idx, job in enumerate(new_passed):
-            if idx < llm_limit:
+        llm_scored_count = 0
+        for job in new_passed:
+            in_cooldown = self.db.normalize_company_key(job.company) in cooled_down
+            if not in_cooldown and llm_scored_count < llm_limit:
+                llm_scored_count += 1
                 result = await self.llm.score_job(job, profile)
                 updated = self.db.update_job_scoring(
                     job.id,  # type: ignore[arg-type]
@@ -97,6 +102,7 @@ class JobPipelineService:
             to_push = self.db.get_unpushed_high_score_jobs(
                 min_score=self.settings.min_push_score,
                 limit=self.settings.max_push_per_batch,
+                cooldown_days=self.settings.company_cooldown_days,
             )
             for job in to_push:
                 try:
@@ -129,8 +135,11 @@ class JobPipelineService:
     ) -> dict[str, Any]:
         started = utc_now_iso()
         companies = self.db.list_companies(enabled_only=True)
+        cooled_down = self.db.get_cooled_down_companies(self.settings.company_cooldown_days)
         raw_jobs, runs = await self.collector_manager.collect_all(
-            companies, include_public_boards=include_public_boards
+            companies,
+            include_public_boards=include_public_boards,
+            skip_companies=cooled_down,
         )
         for run in runs:
             self.db.record_collector_run(run)

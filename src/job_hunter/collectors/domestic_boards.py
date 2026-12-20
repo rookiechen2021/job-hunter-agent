@@ -5,9 +5,9 @@ from typing import Any
 
 import httpx
 
-from job_hunter.storage.models import RawJob
+from job_hunter.storage.models import CompanyTarget, RawJob
 
-from .base import BaseBoardCollector, html_to_text
+from .base import BaseCompanyCollector, html_to_text
 
 logger = logging.getLogger(__name__)
 
@@ -30,8 +30,11 @@ TENCENT_CITY_CODES: dict[str, str] = {
 INTERN_EXCLUDE_KEYWORDS = ("实习", "校招", "应届", "北斗计划", "青云计划", "intern")
 
 
-def _parse_target_cities(raw: str) -> list[str]:
-    cities = [c.strip().rstrip("市") for c in (raw or "").split(",") if c.strip()]
+def _parse_target_cities(raw: Any) -> list[str]:
+    if isinstance(raw, list):
+        cities = [str(c).strip().rstrip("市") for c in raw if str(c).strip()]
+    else:
+        cities = [c.strip().rstrip("市") for c in str(raw or "").split(",") if c.strip()]
     return cities or ["广州", "深圳"]
 
 
@@ -47,36 +50,26 @@ def _matches_target_city(locations: list[str], target_cities: list[str]) -> bool
     return any(city in joined for city in target_cities)
 
 
-class TencentCareersCollector(BaseBoardCollector):
+class TencentCareersCollector(BaseCompanyCollector):
     """
-    Direct public JSON collector for Tencent Social Recruitment (careers.tencent.com).
-    Zero login required; natively supports Shenzhen (cityId=1) & Guangzhou (cityId=5) filtering.
+    Config-driven direct JSON collector for Tencent Social Recruitment (careers.tencent.com).
+    Configured via config/companies.yaml (provider: tencent).
     """
 
-    source_name = "tencent_careers"
+    provider_name = "tencent"
     ENDPOINT = "https://careers.tencent.com/tencentcareer/api/post/Query"
+    DEFAULT_QUERIES = ["Agent", "大模型", "RAG", "AI应用", "Python", "Java微服务"]
 
-    def __init__(
-        self,
-        target_cities: str = "广州,深圳",
-        queries: list[str] | None = None,
-        page_size: int = 15,
-    ) -> None:
-        self.target_cities = _parse_target_cities(target_cities)
-        self.queries = queries or [
-            "Agent",
-            "大模型",
-            "RAG",
-            "AI应用",
-            "Python",
-            "Java微服务",
-        ]
-        self.page_size = page_size
+    async def fetch_company(
+        self, client: httpx.AsyncClient, company: CompanyTarget
+    ) -> list[RawJob]:
+        target_cities = _parse_target_cities(company.extra.get("cities", "广州,深圳"))
+        queries = company.extra.get("queries") or self.DEFAULT_QUERIES
+        page_size = int(company.extra.get("page_size", 15))
 
-    async def fetch_jobs(self, client: httpx.AsyncClient) -> list[RawJob]:
         city_ids = [
             TENCENT_CITY_CODES[c]
-            for c in self.target_cities
+            for c in target_cities
             if c in TENCENT_CITY_CODES
         ]
         city_param = ",".join(city_ids) if city_ids else "1,5"
@@ -84,7 +77,7 @@ class TencentCareersCollector(BaseBoardCollector):
         jobs: list[RawJob] = []
         seen_ids: set[str] = set()
 
-        for kw in self.queries:
+        for kw in queries:
             try:
                 resp = await client.get(
                     self.ENDPOINT,
@@ -92,7 +85,7 @@ class TencentCareersCollector(BaseBoardCollector):
                         "keyword": kw,
                         "cityId": city_param,
                         "pageIndex": 1,
-                        "pageSize": self.page_size,
+                        "pageSize": page_size,
                         "language": "zh-cn",
                         "area": "cn",
                     },
@@ -115,7 +108,7 @@ class TencentCareersCollector(BaseBoardCollector):
                     continue
 
                 location = (item.get("LocationName") or "").strip()
-                if location and not _matches_target_city([location], self.target_cities):
+                if location and not _matches_target_city([location], target_cities):
                     continue
 
                 seen_ids.add(post_id)
@@ -139,58 +132,50 @@ class TencentCareersCollector(BaseBoardCollector):
 
                 jobs.append(
                     RawJob(
-                        source=self.source_name,
+                        source=f"tencent:{company.token}",
                         external_id=post_id,
-                        company="腾讯 Tencent",
+                        company=company.name,
                         title=title,
                         location=f"{location}, China" if location else "深圳/广州, China",
                         url=post_url,
                         description=description,
+                        department=bg,
                         posted_at=str(item.get("LastUpdateTime") or ""),
-                        mnc=False,
-                        company_visa_friendly=False,
+                        mnc=company.mnc,
+                        company_visa_friendly=company.visa_friendly,
                     )
                 )
 
         return jobs
 
 
-class NetEaseCareersCollector(BaseBoardCollector):
+class NetEaseCareersCollector(BaseCompanyCollector):
     """
-    Direct public JSON collector for NetEase Social Recruitment (hr.163.com).
-    Zero login required; filters social jobs (workType=0) in target Chinese cities (default 广州, 深圳).
+    Config-driven direct JSON collector for NetEase Social Recruitment (hr.163.com).
+    Configured via config/companies.yaml (provider: netease).
     """
 
-    source_name = "netease_careers"
+    provider_name = "netease"
     ENDPOINT = "https://hr.163.com/api/hr163/position/queryPage"
+    DEFAULT_QUERIES = ["大模型", "Agent", "AI开发", "Python", "Java"]
 
-    def __init__(
-        self,
-        target_cities: str = "广州,深圳",
-        queries: list[str] | None = None,
-        page_size: int = 30,
-    ) -> None:
-        self.target_cities = _parse_target_cities(target_cities)
-        self.queries = queries or [
-            "大模型",
-            "Agent",
-            "AI开发",
-            "Python",
-            "Java",
-        ]
-        self.page_size = page_size
+    async def fetch_company(
+        self, client: httpx.AsyncClient, company: CompanyTarget
+    ) -> list[RawJob]:
+        target_cities = _parse_target_cities(company.extra.get("cities", "广州,深圳"))
+        queries = company.extra.get("queries") or self.DEFAULT_QUERIES
+        page_size = int(company.extra.get("page_size", 30))
 
-    async def fetch_jobs(self, client: httpx.AsyncClient) -> list[RawJob]:
         jobs: list[RawJob] = []
         seen_ids: set[str] = set()
 
-        for kw in self.queries:
+        for kw in queries:
             try:
                 resp = await client.post(
                     self.ENDPOINT,
                     json={
                         "currentPage": 1,
-                        "pageSize": self.page_size,
+                        "pageSize": page_size,
                         "keyword": kw,
                         "workType": "0",
                     },
@@ -213,7 +198,7 @@ class NetEaseCareersCollector(BaseBoardCollector):
                     continue
 
                 places = [str(p) for p in (item.get("workPlaceNameList") or []) if p]
-                if not _matches_target_city(places, self.target_cities):
+                if not _matches_target_city(places, target_cities):
                     continue
 
                 seen_ids.add(job_id)
@@ -235,56 +220,49 @@ class NetEaseCareersCollector(BaseBoardCollector):
                 location_str = " / ".join(places) if places else "广州/深圳"
                 jobs.append(
                     RawJob(
-                        source=self.source_name,
+                        source=f"netease:{company.token}",
                         external_id=job_id,
-                        company="网易 NetEase",
+                        company=company.name,
                         title=title,
                         location=f"{location_str}, China",
                         url=f"https://hr.163.com/job-detail.html?id={job_id}",
                         description="\n\n".join(sections),
+                        department=dep,
                         posted_at=str(item.get("updateTime") or ""),
-                        mnc=False,
-                        company_visa_friendly=False,
+                        mnc=company.mnc,
+                        company_visa_friendly=company.visa_friendly,
                     )
                 )
 
         return jobs
 
 
-class MeituanCareersCollector(BaseBoardCollector):
+class MeituanCareersCollector(BaseCompanyCollector):
     """
-    Direct public JSON collector for Meituan Social Recruitment (zhaopin.meituan.com).
-    Zero login required; filters non-intern roles in target Chinese cities (default 广州, 深圳).
+    Config-driven direct JSON collector for Meituan Social Recruitment (zhaopin.meituan.com).
+    Configured via config/companies.yaml (provider: meituan).
     """
 
-    source_name = "meituan_careers"
+    provider_name = "meituan"
     ENDPOINT = "https://zhaopin.meituan.com/api/official/job/getJobList"
+    DEFAULT_QUERIES = ["Agent", "大模型", "Python", "Java"]
 
-    def __init__(
-        self,
-        target_cities: str = "广州,深圳",
-        queries: list[str] | None = None,
-        page_size: int = 30,
-    ) -> None:
-        self.target_cities = _parse_target_cities(target_cities)
-        self.queries = queries or [
-            "Agent",
-            "大模型",
-            "Python",
-            "Java",
-        ]
-        self.page_size = page_size
+    async def fetch_company(
+        self, client: httpx.AsyncClient, company: CompanyTarget
+    ) -> list[RawJob]:
+        target_cities = _parse_target_cities(company.extra.get("cities", "广州,深圳"))
+        queries = company.extra.get("queries") or self.DEFAULT_QUERIES
+        page_size = int(company.extra.get("page_size", 30))
 
-    async def fetch_jobs(self, client: httpx.AsyncClient) -> list[RawJob]:
         jobs: list[RawJob] = []
         seen_ids: set[str] = set()
 
-        for kw in self.queries:
+        for kw in queries:
             try:
                 resp = await client.post(
                     self.ENDPOINT,
                     json={
-                        "page": {"pageNo": 1, "pageSize": self.page_size},
+                        "page": {"pageNo": 1, "pageSize": page_size},
                         "keywords": kw,
                         "jobShareType": "1",
                         "cityList": [],
@@ -308,8 +286,12 @@ class MeituanCareersCollector(BaseBoardCollector):
                     continue
 
                 city_objs: list[dict[str, Any]] = item.get("cityList") or []
-                places = [str(c.get("name")) for c in city_objs if isinstance(c, dict) and c.get("name")]
-                if not _matches_target_city(places, self.target_cities):
+                places = [
+                    str(c.get("name"))
+                    for c in city_objs
+                    if isinstance(c, dict) and c.get("name")
+                ]
+                if not _matches_target_city(places, target_cities):
                     continue
 
                 seen_ids.add(job_id)
@@ -338,16 +320,17 @@ class MeituanCareersCollector(BaseBoardCollector):
                 location_str = " / ".join(places) if places else "广州/深圳"
                 jobs.append(
                     RawJob(
-                        source=self.source_name,
+                        source=f"meituan:{company.token}",
                         external_id=job_id,
-                        company="美团 Meituan",
+                        company=company.name,
                         title=title,
                         location=f"{location_str}, China",
                         url=f"https://zhaopin.meituan.com/web/position/detail?jobUnionId={job_id}&highlightType=social",
                         description="\n\n".join(sections),
+                        department=dept,
                         posted_at=str(item.get("firstPostTime") or ""),
-                        mnc=False,
-                        company_visa_friendly=False,
+                        mnc=company.mnc,
+                        company_visa_friendly=company.visa_friendly,
                     )
                 )
 

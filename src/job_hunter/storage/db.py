@@ -4,6 +4,7 @@ import json
 import sqlite3
 import threading
 from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -439,27 +440,43 @@ class Database:
         return [self._row_to_job(r) for r in rows]
 
     @staticmethod
-    def _normalize_company_key(company: str) -> str:
+    def normalize_company_key(company: str) -> str:
         return " ".join((company or "").strip().lower().split())
 
-    def get_unpushed_high_score_jobs(
-        self, min_score: int, limit: int, *, one_per_company: bool = True
-    ) -> list[JobRecord]:
+    def get_cooled_down_companies(self, cooldown_days: int = 30) -> set[str]:
+        """Return normalized company names that already had an active/pushed job within cooldown_days."""
+        if cooldown_days <= 0:
+            return set()
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=cooldown_days)).replace(
+            microsecond=0
+        ).isoformat()
         with self._lock:
-            excluded_companies: set[str] = set()
-            if one_per_company:
-                comp_rows = self._conn.execute(
-                    """
-                    SELECT DISTINCT company FROM jobs
-                    WHERE status IN ('pushed', 'interested', 'applied', 'interviewing')
-                    """
-                ).fetchall()
-                excluded_companies = {
-                    self._normalize_company_key(r["company"])
-                    for r in comp_rows
-                    if r["company"]
-                }
+            rows = self._conn.execute(
+                """
+                SELECT DISTINCT company FROM jobs
+                WHERE status IN ('pushed', 'interested', 'applied', 'interviewing')
+                  AND updated_at >= ?
+                """,
+                (cutoff,),
+            ).fetchall()
+        return {
+            self.normalize_company_key(r["company"])
+            for r in rows
+            if r["company"]
+        }
 
+    def get_unpushed_high_score_jobs(
+        self,
+        min_score: int,
+        limit: int,
+        *,
+        one_per_company: bool = True,
+        cooldown_days: int = 30,
+    ) -> list[JobRecord]:
+        excluded_companies = (
+            self.get_cooled_down_companies(cooldown_days) if one_per_company else set()
+        )
+        with self._lock:
             fetch_limit = max(limit * 30, 300) if one_per_company else limit
             rows = self._conn.execute(
                 """
@@ -477,7 +494,7 @@ class Database:
         for r in rows:
             job = self._row_to_job(r)
             if one_per_company:
-                comp_key = self._normalize_company_key(job.company)
+                comp_key = self.normalize_company_key(job.company)
                 if comp_key in excluded_companies:
                     continue
                 excluded_companies.add(comp_key)
